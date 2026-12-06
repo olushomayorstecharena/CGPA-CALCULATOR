@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CGPA Calculator – MayorsTECH EDUCATIONAL Consult</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Watermark */
+    .watermark {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .watermark-text {
+      position: absolute;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: rgba(148, 163, 184, 0.08);
+      white-space: nowrap;
+      transform: rotate(-30deg);
+      user-select: none;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .brand {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--primary);
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .summary-card .label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .summary-card .value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--success);
+    }
+
+    .summary-card .sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .semesters {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .semester {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .semester-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .semester-header input {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 600;
+      width: 100%;
+      outline: none;
+    }
+
+    .semester-header input::placeholder {
+      color: var(--muted);
+    }
+
+    .semester-gpa {
+      font-size: 0.9rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .semester-gpa strong {
+      color: var(--primary);
+      font-size: 1.05rem;
+    }
+
+    .courses {
+      padding: 12px 16px;
+    }
+
+    .course-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .course-row input,
+    .course-row select {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      width: 100%;
+      outline: none;
+    }
+
+    .course-row input:focus,
+    .course-row select:focus {
+      border-color: var(--primary);
+    }
+
+    .course-row select {
+      cursor: pointer;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      padding: 8px 10px;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: #0f172a;
+      color: var(--text);
+    }
+
+    .semester-actions {
+      display: flex;
+      gap: 10px;
+      padding: 0 16px 16px;
+    }
+
+    .add-semester {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .add-semester .btn {
+      padding: 12px 24px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    footer .brand-footer {
+      margin-top: 6px;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      .summary {
+        grid-template-columns: 1fr;
+      }
+      .course-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .course-row input:first-child {
+        grid-column: 1 / -1;
+      }
+      .course-row .btn-danger {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Watermark layer -->
+  <div class="watermark" id="watermark"></div>
+
+  <div class="container">
+    <header>
+      <h1>CGPA Calculator</h1>
+      <p>5.0 grading scale · Multiple semesters</p>
+      <div class="brand">MayorsTECH EDUCATIONAL Consult</div>
+    </header>
+
+    <div class="summary">
+      <div class="summary-card">
+        <div class="label">Overall CGPA</div>
+        <div class="value" id="overallCgpa">0.00</div>
+        <div class="sub" id="totalCredits">0 credit units</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">Total Quality Points</div>
+        <div class="value" id="totalPoints" style="color: var(--primary)">0.00</div>
+        <div class="sub">Sum of (grade × credit)</div>
+      </div>
+    </div>
+
+    <div class="semesters" id="semesters"></div>
+
+    <div class="add-semester">
+      <button class="btn btn-primary" onclick="addSemester()">+ Add Semester</button>
+    </div>
+
+    <footer>
+      Grades: A = 5 · B = 4 · C = 3 · D = 2 · E = 1 · F = 0
+      <div class="brand-footer">MayorsTECH EDUCATIONAL Consult</div>
+    </footer>
+  </div>
+
+  <script>
+    const GRADE_POINTS = {
+      "A": 5,
+      "B": 4,
+      "C": 3,
+      "D": 2,
+      "E": 1,
+      "F": 0
+    };
+
+    let semesterCount = 0;
+
+    // Create repeating watermark
+    function createWatermark() {
+      const container = document.getElementById("watermark");
+      const text = "MayorsTECH EDUCATIONAL Consult";
+      const rows = 12;
+      const cols = 6;
+
+      for (let i = 0; i < rows; i++) {
+        for (let j = 0; j < cols; j++) {
+          const span = document.createElement("div");
+          span.className = "watermark-text";
+          span.textContent = text;
+          span.style.top = `${i * 18}%`;
+          span.style.left = `${j * 22 - 10}%`;
+          container.appendChild(span);
+        }
+      }
+    }
+
+    function createCourseRow(course = {}) {
+      const row = document.createElement("div");
+      row.className = "course-row";
+      row.innerHTML = `
+        <input type="text" placeholder="Course code / name" value="${course.name || ""}" oninput="recalculate()">
+        <input type="number" min="0" step="0.5" placeholder="Units" value="${course.units || ""}" oninput="recalculate()">
+        <select onchange="recalculate()">
+          <option value="">Grade</option>
+          <option value="A" ${course.grade === "A" ? "selected" : ""}>A (5)</option>
+          <option value="B" ${course.grade === "B" ? "selected" : ""}>B (4)</option>
+          <option value="C" ${course.grade === "C" ? "selected" : ""}>C (3)</option>
+          <option value="D" ${course.grade === "D" ? "selected" : ""}>D (2)</option>
+          <option value="E" ${course.grade === "E" ? "selected" : ""}>E (1)</option>
+          <option value="F" ${course.grade === "F" ? "selected" : ""}>F (0)</option>
+        </select>
+        <button class="btn btn-danger" onclick="this.parentElement.remove(); recalculate()">✕</button>
+      `;
+      return row;
+    }
+
+    function addCourse(semesterId) {
+      const coursesDiv = document.querySelector(`#sem-${semesterId} .courses`);
+      coursesDiv.appendChild(createCourseRow());
+    }
+
+    function addSemester(name = "") {
+      semesterCount++;
+      const id = semesterCount;
+      const semester = document.createElement("div");
+      semester.className = "semester";
+      semester.id = `sem-${id}`;
+      semester.innerHTML = `
+        <div class="semester-header">
+          <input type="text" placeholder="e.g. 100 Level First Semester" value="${name || `Semester ${id}`}" oninput="recalculate()">
+          <div class="semester-gpa">GPA: <strong>0.00</strong></div>
+        </div>
+        <div class="courses"></div>
+        <div class="semester-actions">
+          <button class="btn btn-ghost" onclick="addCourse(${id})">+ Add Course</button>
+          <button class="btn btn-danger" onclick="removeSemester(${id})">Remove Semester</button>
+        </div>
+      `;
+      document.getElementById("semesters").appendChild(semester);
+
+      addCourse(id);
+      addCourse(id);
+      recalculate();
+    }
+
+    function removeSemester(id) {
+      const el = document.getElementById(`sem-${id}`);
+      if (el) {
+        el.remove();
+        recalculate();
+      }
+    }
+
+    function recalculate() {
+      let totalPoints = 0;
+      let totalUnits = 0;
+
+      document.querySelectorAll(".semester").forEach(sem => {
+        let semPoints = 0;
+        let semUnits = 0;
+
+        sem.querySelectorAll(".course-row").forEach(row => {
+          const inputs = row.querySelectorAll("input, select");
+          const units = parseFloat(inputs[1].value) || 0;
+          const grade = inputs[2].value;
+
+          if (units > 0 && grade && GRADE_POINTS[grade] !== undefined) {
+            const points = GRADE_POINTS[grade] * units;
+            semPoints += points;
+            semUnits += units;
+          }
+        });
+
+        const gpaEl = sem.querySelector(".semester-gpa strong");
+        if (semUnits > 0) {
+          gpaEl.textContent = (semPoints / semUnits).toFixed(2);
+        } else {
+          gpaEl.textContent = "0.00";
+        }
+
+        totalPoints += semPoints;
+        totalUnits += semUnits;
+      });
+
+      const cgpa = totalUnits > 0 ? (totalPoints / totalUnits) : 0;
+      document.getElementById("overallCgpa").textContent = cgpa.toFixed(2);
+      document.getElementById("totalPoints").textContent = totalPoints.toFixed(2);
+      document.getElementById("totalCredits").textContent = `${totalUnits} credit units`;
+    }
+
+    // Initialize
+    createWatermark();
+    addSemester("100 Level – First Semester");
+  </script>
+</body>
+</html>
